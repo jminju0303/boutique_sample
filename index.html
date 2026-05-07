@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>죽음을 찍어야 지금이 보인다 — 세이큐</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --beige:#F5F0E8; --brown:#2C1810; --cream:#FAF7F2;
+  --sepia:#C4A882; --mid:#6B3A2A; --light:#A0714F; --black:#0D0D0D;
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans KR',sans-serif;background:#000}
+
+/* ── fade overlay ── */
+#ov{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9000;transition:opacity .55s}
+#ov.dark{opacity:1;pointer-events:all}
+
+/* ── shutter flash ── */
+#sf{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8500;transition:opacity .1s}
+
+/* ── sections ── */
+.sec{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}
+.sec.on{opacity:1;pointer-events:all}
+
+/* frame counter */
+.fc{font-size:.6rem;letter-spacing:.28em;color:var(--sepia);font-family:'Noto Sans KR',sans-serif;text-transform:uppercase}
+.fc.dk{color:var(--mid)}
+
+/* ════════════════════════
+   1. 입구
+════════════════════════ */
+#s1{background:var(--black);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+#s1::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,rgba(44,24,16,.1) 0%,rgba(13,13,13,.92) 60%,#000 100%);z-index:1}
+#s1::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(44,24,16,.06) 2px,rgba(44,24,16,.06) 3px);
+  z-index:2;pointer-events:none}
+#grain{position:absolute;inset:0;width:100%;height:100%;opacity:.09;z-index:3;pointer-events:none}
+.e-wrap{position:relative;z-index:4;max-width:680px;padding:2rem}
+.e-fc{margin-bottom:2rem}
+.e-ttl{font-family:'Noto Serif KR',serif;font-size:clamp(1.9rem,4.8vw,3.3rem);
+  font-weight:600;color:var(--cream);line-height:1.45;letter-spacing:-.02em;margin-bottom:1.2rem}
+.e-sub{font-size:.9rem;color:#5A3A28;letter-spacing:.07em;margin-bottom:3.5rem;line-height:1.7}
+.btn-e{display:inline-block;padding:.85rem 2.8rem;border:1px solid var(--mid);background:transparent;
+  color:var(--light);font-family:'Noto Sans KR',sans-serif;font-size:.85rem;letter-spacing:.15em;
+  cursor:pointer;transition:all .35s}
+.btn-e:hover{background:var(--brown);color:var(--cream);border-color:var(--brown)}
+
+/* ════════════════════════
+   2. 대기실
+════════════════════════ */
+#s2{background:var(--beige);overflow-y:auto}
+.w-wrap{max-width:580px;margin:0 auto;padding:5rem 2rem 5rem;position:relative}
+.w-stamp{position:absolute;top:4.2rem;right:2rem;width:68px;height:68px;border:2px solid var(--sepia);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.58rem;text-align:center;line-height:1.5;color:var(--sepia);
+  letter-spacing:.04em;opacity:.5;transform:rotate(-12deg)}
+.w-logo{font-family:'Noto Serif KR',serif;font-size:.78rem;color:var(--mid);letter-spacing:.2em;margin-bottom:.5rem}
+.w-title{font-family:'Noto Serif KR',serif;font-size:1.4rem;font-weight:600;
+  color:var(--brown);line-height:1.6;margin-bottom:.5rem}
+.w-sub{font-size:.8rem;color:var(--light);margin-bottom:2.5rem;padding-bottom:2rem;
+  border-bottom:1px dashed #C0B0A0}
+.q-row{margin-bottom:2rem}
+.q-n{font-size:.62rem;letter-spacing:.2em;color:var(--sepia);margin-bottom:.45rem}
+.q-t{font-family:'Noto Serif KR',serif;font-size:1rem;color:var(--brown);line-height:1.7;margin-bottom:.8rem}
+.q-in{width:100%;background:transparent;border:none;border-bottom:1px solid #C0B0A0;
+  padding:.5rem 0;font-family:'Noto Sans KR',sans-serif;font-size:.9rem;
+  color:var(--brown);outline:none;transition:border-color .3s}
+.q-in:focus{border-bottom-color:var(--brown)}
+.q-in::placeholder{color:#C0B0A0;font-style:italic}
+.w-div{border:none;border-top:1px dashed #C0B0A0;margin:2rem 0}
+.btn-blk{display:block;width:100%;padding:1rem;background:var(--brown);color:var(--cream);
+  font-family:'Noto Sans KR',sans-serif;font-size:.85rem;letter-spacing:.12em;
+  border:none;cursor:pointer;text-align:center;transition:background .3s}
+.btn-blk:hover{background:var(--mid)}
+
+/* ════════════════════════
+   3. 촬영장
+════════════════════════ */
+#s3{display:flex}
+#s3-content{flex:1;position:relative;overflow:hidden}
+
+/* sub sections */
+.sub{position:absolute;inset:0;opacity:0;pointer-events:none;
+  transition:opacity .5s;overflow-y:auto}
+.sub.on{opacity:1}
+.sec.on .sub.on{pointer-events:all}
+
+/* sub header */
+.sub-hd{padding:1.6rem 2.5rem .5rem;display:flex;align-items:baseline;gap:1rem}
+.sub-ttl{font-family:'Noto Serif KR',serif;font-size:1rem;color:var(--brown);font-weight:600}
+
+/* ── 묶음 1 ── */
+#sub1{background:#0E0704;display:flex;align-items:center;justify-content:center}
+.m1-box{max-width:920px;width:100%;padding:3rem 2.5rem;opacity:0;transform:translateY(8px);
+  transition:opacity 2.2s ease,transform 2.2s ease;
+  display:flex;gap:3.5rem;align-items:flex-start}
+.m1-box.vis{opacity:1;transform:translateY(0)}
+.m1-img{flex-shrink:0;width:210px}
+.m1-img img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;
+  background:#2A1408;filter:sepia(.25) brightness(.82)}
+.m1-img-cap{font-size:.6rem;color:#5A3820;letter-spacing:.12em;margin-top:.6rem;text-align:center}
+.m1-txt{flex:1;min-width:0}
+.m1-quote{font-family:'Noto Serif KR',serif;font-size:1.02rem;color:var(--sepia);
+  line-height:2.1;margin-bottom:2rem;white-space:pre-line}
+.m1-quote strong{color:var(--cream);font-weight:400}
+.m1-next{opacity:0;transition:opacity .8s}
+.m1-next.vis{opacity:1}
+
+/* ── 묶음 4 camera icons ── */
+.camera-icons{position:absolute;display:flex;gap:2.5rem;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 1.4s ease}
+.camera-icons.vis{opacity:1}
+
+/* ── 묶음 2 ── */
+#sub2{background:var(--cream);display:flex;flex-direction:column}
+.m2-hd{padding:1.6rem 2.5rem .8rem;border-bottom:1px solid #E0D8CE;flex-shrink:0}
+.m2-body{flex:1;overflow-y:auto;padding:2rem 2.5rem;display:flex;flex-direction:column;gap:1.4rem;
+  max-width:640px;width:100%;margin:0 auto;align-self:stretch}
+.ans-card{background:var(--beige);border-left:3px solid var(--sepia);
+  padding:1rem 1.2rem;opacity:0;transform:translateY(6px);
+  transition:opacity .7s,transform .7s;font-family:'Noto Serif KR',serif}
+.ans-card.vis{opacity:1;transform:translateY(0)}
+.ans-q{font-size:.65rem;letter-spacing:.15em;color:var(--light);margin-bottom:.4rem}
+.ans-txt{font-size:.95rem;color:var(--brown);line-height:1.7}
+.artist-says{display:flex;flex-direction:column;gap:1rem}
+.a-bubble{background:var(--brown);color:var(--cream);padding:1rem 1.4rem;
+  border-radius:2px 14px 14px 14px;font-size:.9rem;line-height:1.75;
+  align-self:flex-start;max-width:75%;opacity:0;transform:translateY(6px);
+  transition:opacity .7s,transform .7s}
+.a-bubble.vis{opacity:1;transform:translateY(0)}
+.a-name{font-size:.62rem;letter-spacing:.1em;color:var(--sepia);margin-bottom:.4rem}
+.shutter-btn-wrap{opacity:0;transition:opacity .6s;padding-top:.5rem}
+.shutter-btn-wrap.vis{opacity:1}
+.btn-shutter{display:inline-block;padding:.8rem 2rem;background:var(--brown);color:var(--cream);
+  font-family:'Noto Serif KR',serif;font-size:.9rem;border:none;cursor:pointer;
+  letter-spacing:.05em;transition:background .3s}
+.btn-shutter:hover{background:var(--mid)}
+
+/* ── 묶음 3 ── */
+#sub3{background:var(--beige)}
+.m3-inner{padding:2rem 2.5rem 3rem;max-width:820px}
+.m3-gallery{display:flex;gap:1.8rem;padding:1.5rem 0 1rem;overflow-x:auto;scrollbar-width:none}
+.m3-gallery::-webkit-scrollbar{display:none}
+.print{flex-shrink:0;width:200px;background:#fff;padding:.7rem .7rem 1.8rem;
+  box-shadow:2px 5px 18px rgba(44,24,16,.15);opacity:0;transform:translateY(16px);
+  transition:opacity .7s,transform .7s}
+.print:nth-child(odd){transform:rotate(-1.5deg) translateY(16px)}
+.print:nth-child(even){transform:rotate(1deg) translateY(16px)}
+.print.vis:nth-child(odd){opacity:1;transform:rotate(-1.5deg)}
+.print.vis:nth-child(even){opacity:1;transform:rotate(1deg)}
+.print img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#B8A898}
+.print-cap{font-size:.72rem;color:#5A4030;margin-top:.6rem;line-height:1.55;padding:0 .1rem}
+.m3-dev-btn{display:inline-flex;align-items:center;gap:.4rem;margin-top:1.2rem;
+  padding:.42rem 1rem;background:none;border:1px solid #C0B0A0;color:var(--mid);
+  font-family:'Noto Sans KR',sans-serif;font-size:.72rem;letter-spacing:.08em;
+  cursor:pointer;transition:all .3s}
+.m3-dev-btn:hover,.m3-dev-btn.act{background:var(--brown);color:var(--cream);border-color:var(--brown)}
+
+/* ── 묶음 4 ── */
+#sub4{background:#0E0704;display:flex;align-items:center;justify-content:center}
+.m4-wrap{max-width:580px;padding:2.5rem;text-align:center}
+.face-stage{height:180px;display:flex;align-items:center;justify-content:center;
+  position:relative;margin-bottom:2rem;overflow:visible}
+.face-svg{opacity:0;transition:opacity .8s}
+.face-svg.vis{opacity:1}
+@keyframes faceTravel{
+  0%{transform:scale(1) translate(0,0);opacity:1}
+  65%{transform:scale(.22) translate(160px,-130px);opacity:.7}
+  100%{transform:scale(.08) translate(220px,-190px);opacity:0}
+}
+.face-svg.travel{animation:faceTravel 2.4s ease-in-out forwards}
+.m4-lines{display:flex;flex-direction:column;gap:1rem}
+.m4-l{font-family:'Noto Serif KR',serif;color:var(--sepia);opacity:0;transform:translateY(8px);
+  transition:opacity 1.2s,transform 1.2s;line-height:1.8}
+.m4-l.vis{opacity:1;transform:translateY(0)}
+.m4-l.big{font-size:1.5rem;color:var(--cream)}
+.m4-l.mid{font-size:1rem;color:var(--cream)}
+.m4-l.sm{font-size:.82rem;color:#7A5840}
+.m4-divider{width:40px;height:1px;background:#3A2010;margin:.5rem auto;opacity:0;transition:opacity .8s}
+.m4-divider.vis{opacity:1}
+.m4-next{margin-top:2rem;opacity:0;transition:opacity .8s}
+.m4-next.vis{opacity:1}
+
+/* ── side panel ── */
+#sp{width:0;flex-shrink:0;overflow:hidden;border-left:1px solid #D8CEC4;
+  background:var(--beige);transition:width .45s cubic-bezier(.4,0,.2,1);position:relative}
+#sp.open{width:310px}
+.sp-inner{width:310px;padding:2rem 1.6rem 3rem;overflow-y:auto;height:100%}
+.sp-close{position:absolute;top:1rem;right:1rem;background:none;border:none;
+  font-size:1rem;color:var(--light);cursor:pointer;z-index:10}
+.sp-close:hover{color:var(--brown)}
+.sp-img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#B8A898;margin-bottom:.4rem}
+.sp-cap{font-size:.62rem;color:#9A8070;letter-spacing:.05em;margin-bottom:1.2rem}
+.sp-head{font-family:'Noto Serif KR',serif;font-size:.95rem;font-weight:600;
+  color:var(--brown);margin-bottom:.7rem;padding-bottom:.7rem;border-bottom:1px solid #D8CEBC}
+.sp-body{font-size:.8rem;line-height:1.95;color:#4A3020}
+.sp-body p+p{margin-top:.8em}
+
+/* btn shared */
+.btn-line{display:inline-block;padding:.8rem 2rem;border:1px solid var(--sepia);
+  background:transparent;color:var(--sepia);font-family:'Noto Sans KR',sans-serif;
+  font-size:.8rem;letter-spacing:.12em;cursor:pointer;transition:all .3s}
+.btn-line:hover{background:var(--brown);color:var(--cream);border-color:var(--brown)}
+.btn-dk{display:inline-block;padding:.8rem 2rem;border:1px solid #3A2010;
+  background:transparent;color:#7A5840;font-family:'Noto Sans KR',sans-serif;
+  font-size:.8rem;letter-spacing:.1em;cursor:pointer;transition:all .3s}
+.btn-dk:hover{border-color:var(--mid);color:var(--sepia)}
+
+/* ════════════════════════
+   4. 암실
+════════════════════════ */
+#s4{background:#0E0604;display:flex;flex-direction:column}
+.dr-hd{text-align:center;padding:1.8rem 2rem 1.3rem;border-bottom:1px solid #2A1408;flex-shrink:0}
+.dr-fc{margin-bottom:.5rem}
+.dr-ttl{font-family:'Noto Serif KR',serif;font-size:1.1rem;font-weight:400;color:#C4B0A0}
+.dr-desc{font-size:.72rem;color:#4A2A18;margin-top:.3rem;letter-spacing:.05em}
+.chat-win{flex:1;overflow-y:auto;padding:1.8rem 2rem;display:flex;flex-direction:column;
+  gap:1rem;max-width:660px;width:100%;margin:0 auto;align-self:stretch}
+.bbl{max-width:72%;padding:.85rem 1.2rem;font-size:.88rem;line-height:1.75}
+.bbl.bot{background:#2C1810;color:#C0AA98;align-self:flex-start;border-radius:2px 12px 12px 12px}
+.bbl.usr{background:#5A2A18;color:#F0E0D0;align-self:flex-end;border-radius:12px 2px 12px 12px}
+.typing{display:flex;gap:4px;align-items:center;padding:.85rem 1.2rem;background:#2C1810;
+  border-radius:2px 12px 12px 12px;align-self:flex-start}
+.typing span{width:6px;height:6px;background:#6A4030;border-radius:50%;animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.chat-ft{flex-shrink:0;padding:1.2rem 2rem 1.8rem;border-top:1px solid #2A1408;
+  max-width:660px;width:100%;margin:0 auto}
+.chat-row{display:flex;gap:.5rem;margin-bottom:1rem}
+.chat-in{flex:1;background:#180C06;border:1px solid #3A1E0E;color:#C4B0A0;
+  padding:.75rem 1rem;font-family:'Noto Sans KR',sans-serif;font-size:.88rem;outline:none;
+  transition:border-color .3s}
+.chat-in:focus{border-color:var(--mid)}
+.chat-in::placeholder{color:#4A2818}
+.chat-send{padding:.75rem 1.2rem;background:var(--mid);color:var(--cream);border:none;
+  cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:.85rem;transition:background .3s}
+.chat-send:hover{background:var(--light)}
+
+/* ════════════════════════
+   5. 출구
+════════════════════════ */
+#s5{background:var(--beige);display:flex;align-items:center;justify-content:center;padding:2rem}
+.exit-paper{background:var(--cream);padding:3.5rem;max-width:440px;width:100%;
+  box-shadow:0 4px 40px rgba(44,24,16,.1);text-align:center}
+.ex-fc{margin-bottom:1.8rem}
+.ex-ttl{font-family:'Noto Serif KR',serif;font-size:clamp(1.6rem,4vw,2.4rem);
+  font-weight:600;color:var(--brown);line-height:1.45;margin-bottom:1rem;
+  opacity:0;transform:translateY(12px);transition:opacity 1.8s,transform 1.8s}
+.ex-ttl.vis{opacity:1;transform:translateY(0)}
+.ex-sub{font-size:.84rem;color:var(--light);line-height:1.85;margin-bottom:2.5rem;
+  opacity:0;transform:translateY(8px);transition:opacity 1.8s .8s,transform 1.8s .8s}
+.ex-sub.vis{opacity:1;transform:translateY(0)}
+.ex-links{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;
+  opacity:0;transition:opacity 1.5s 1.6s}
+.ex-links.vis{opacity:1}
+.ex-a{display:inline-block;padding:.75rem 1.6rem;border:1px solid var(--mid);
+  color:var(--mid);text-decoration:none;font-family:'Noto Sans KR',sans-serif;
+  font-size:.8rem;letter-spacing:.08em;transition:all .35s}
+.ex-a:hover{background:var(--brown);color:var(--cream);border-color:var(--brown)}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#C0B0A0;border-radius:2px}
+</style>
+</head>
+<body>
+
+<div id="ov"></div>
+<div id="sf"></div>
+
+<!-- ══════════════════════
+     1. 입구
+══════════════════════ -->
+<div id="s1" class="sec on">
+  <canvas id="grain"></canvas>
+  <div class="e-wrap">
+    <p class="fc e-fc">01 / 입구</p>
+    <h1 class="e-ttl">죽음을 찍어야<br>지금이 보인다</h1>
+    <p class="e-sub">청춘에게 영정 사진을 권하는 사진가 세이큐</p>
+    <button class="btn-e" onclick="goTo('s2')">들어오세요 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     2. 대기실
+══════════════════════ -->
+<div id="s2" class="sec">
+  <div class="w-wrap">
+    <div class="w-stamp">STUDIO<br>SAIKU<br>서울</div>
+    <p class="fc dk" style="margin-bottom:.7rem">02 / 대기실</p>
+    <p class="w-logo">Young情한 질문들</p>
+    <h2 class="w-title">촬영 전, 잠깐<br>이 질문들을 생각해보세요.</h2>
+    <p class="w-sub">사람은 자기 이야기를 할 때 본모습이 나옵니다</p>
+    <div class="q-row">
+      <p class="q-n">01 —</p>
+      <p class="q-t">장례식에서 흘렀으면 하는 음악이 있나요?</p>
+      <input id="a1" class="q-in" type="text" placeholder="떠오르는 곡이나 분위기를 적어보세요">
+    </div>
+    <div class="q-row">
+      <p class="q-n">02 —</p>
+      <p class="q-t">어떤 꽃을 받으면서 친구들과 헤어지고 싶으신가요?</p>
+      <input id="a2" class="q-in" type="text" placeholder="색깔이나 꽃 이름을 떠올려보세요">
+    </div>
+    <div class="q-row">
+      <p class="q-n">03 —</p>
+      <p class="q-t">당신 삶에서 가장 감사한, 선물 같은 사람은 누구인가요?</p>
+      <input id="a3" class="q-in" type="text" placeholder="이름이어도, 관계여도 좋아요">
+    </div>
+    <hr class="w-div">
+    <button class="btn-blk" onclick="saveAndGo()">답변 완료 — 촬영장으로 이동 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     3. 촬영장
+══════════════════════ -->
+<div id="s3" class="sec">
+  <div id="s3-content">
+
+    <!-- 묶음 1 -->
+    <div class="sub on" id="sub1">
+      <div class="m1-box" id="m1box">
+        <div class="m1-img">
+          <img src="images/artist.png" alt="세이큐 작가">
+          <p class="m1-img-cap">사진가 세이큐</p>
+          <button class="m3-dev-btn" id="devBtn" onclick="togglePanel()" style="margin-top:.9rem;width:100%;justify-content:center">🎞 현상하기 — 세이큐는 누구인가</button>
+        </div>
+        <div class="m1-txt">
+          <p class="fc" style="margin-bottom:1.5rem;opacity:.6">03 / 촬영장 — 묶음 1</p>
+          <p class="m1-quote">"나이가 들면서 주변 친구 부모님들 장례식에 자주 가게 됐는데,
+그때마다 영정 사진이 눈에 들어왔어요. 영정 사진으로 쓰겠다고
+마음먹고 찍은 사진을 실제로 쓰는 경우가 별로 없더라고요.
+핸드폰 사진에서 얼굴만 빼오거나, 여든에 돌아가셨는데
+40대 때 사진을 쓰거나 하는 거죠. 그런데 저게 그렇게 무서운 사진이
+아니거든요. 제가 감각한 영정 사진의 본질은 지금을 더 잘
+살게 해주는 사진이었어요.
+
+영정 사진은 <strong>과속 방지턱</strong> 같은 거예요. 한 번 덜컹거릴 때, 사람은 본능적으로
+우선순위를 재배열하게 되거든요. 우린 죽어, 50년 정도 인생을
+살면서 딱 잘라 말할 수 있는 진실은 이것 하나밖에 없더라고요.
+뒤를 한 번 돌아보는 것, 그 자체가 인생의 쉼표가 돼요."</p>
+          <p style="font-size:.7rem;letter-spacing:.15em;color:#5A3820;margin-bottom:1.8rem">— 세이큐 작가</p>
+          <div class="m1-next" id="m1next">
+            <button class="btn-line" onclick="goSub(2)">다음으로 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 묶음 2 -->
+    <div class="sub" id="sub2">
+      <div class="m2-hd">
+        <p class="fc dk">03 / 촬영장 — 묶음 2</p>
+        <p class="sub-ttl">촬영 방식</p>
+      </div>
+      <div class="m2-body" id="m2body">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- 묶음 3 -->
+    <div class="sub" id="sub3">
+      <div class="m3-inner">
+        <p class="fc dk" style="margin-bottom:.6rem">03 / 촬영장 — 묶음 3</p>
+        <p class="sub-ttl" style="font-family:'Noto Serif KR',serif;font-size:1.1rem;color:var(--brown);margin-bottom:.4rem">기억에 남는 손님들</p>
+        <p style="font-size:.8rem;color:var(--light);margin-bottom:.5rem">매년 생일마다 찾아오는 영화 제작자의 이야기</p>
+        <div class="m3-gallery" id="gallery">
+          <div class="print" id="pr1"><img src="images/sample_1.png" alt=""><p class="print-cap">매년 생일마다 찾아오는 영화 제작자. 죽고 싶은 마음이 들 때마다 이곳을 찾는다.</p></div>
+          <div class="print" id="pr2"><img src="images/sample_2.png" alt=""><p class="print-cap">영정 사진을 찍고 나면, 다시 살아갈 힘이 생긴다고 했다.</p></div>
+          <div class="print" id="pr3"><img src="images/sample_3.png" alt=""><p class="print-cap">내가 원하는 영정 사진이 바로 그거다.</p></div>
+          <div class="print" id="pr4"><img src="images/sample_4.png" alt=""><p class="print-cap">내 삶을 점검하는 쉼표.</p></div>
+        </div>
+        <div style="margin-top:2rem">
+          <button class="btn-line" style="border-color:var(--mid);color:var(--mid)" onclick="goSub(4)">다음으로 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 묶음 4 -->
+    <div class="sub" id="sub4">
+      <div class="m4-wrap">
+        <p class="fc" style="margin-bottom:2rem;opacity:.5">03 / 촬영장 — 묶음 4</p>
+        <div class="face-stage">
+          <svg id="faceSVG" class="face-svg" viewBox="0 0 100 130" width="100" height="130">
+            <circle cx="50" cy="36" r="26" fill="#C4A882" opacity=".75"/>
+            <ellipse cx="50" cy="108" rx="34" ry="28" fill="#C4A882" opacity=".6"/>
+          </svg>
+          <!-- 사진관 아이콘: 필름 롤 / 카메라 / 필름 스트립 -->
+          <div class="camera-icons" id="cameraIcons">
+            <!-- 필름 롤 -->
+            <svg viewBox="0 0 44 44" width="44" height="44" opacity=".55">
+              <circle cx="22" cy="22" r="20" stroke="#C4A882" stroke-width="1.5" fill="none"/>
+              <circle cx="22" cy="22" r="11" stroke="#C4A882" stroke-width="1" fill="#0E0704"/>
+              <circle cx="22" cy="22" r="4.5" fill="#C4A882" opacity=".5"/>
+              <circle cx="22" cy="4"  r="2.2" fill="#C4A882" opacity=".4"/>
+              <circle cx="36" cy="12" r="2.2" fill="#C4A882" opacity=".4"/>
+              <circle cx="36" cy="32" r="2.2" fill="#C4A882" opacity=".4"/>
+              <circle cx="22" cy="40" r="2.2" fill="#C4A882" opacity=".4"/>
+              <circle cx="8"  cy="32" r="2.2" fill="#C4A882" opacity=".4"/>
+              <circle cx="8"  cy="12" r="2.2" fill="#C4A882" opacity=".4"/>
+            </svg>
+            <!-- 카메라 -->
+            <svg viewBox="0 0 54 42" width="54" height="42" opacity=".55">
+              <rect x="2" y="11" width="50" height="29" rx="3" stroke="#C4A882" stroke-width="1.5" fill="none"/>
+              <rect x="8" y="5"  width="16" height="9"  rx="2" stroke="#C4A882" stroke-width="1.5" fill="none"/>
+              <circle cx="29" cy="25.5" r="10" stroke="#C4A882" stroke-width="1.5" fill="none"/>
+              <circle cx="29" cy="25.5" r="6"  stroke="#C4A882" stroke-width="1"   fill="none" opacity=".45"/>
+              <circle cx="29" cy="25.5" r="2.5" fill="#C4A882" opacity=".3"/>
+              <circle cx="43" cy="18"  r="3"   fill="#C4A882" opacity=".4"/>
+              <rect   x="6"  y="17"   width="8" height="5" rx="1" stroke="#C4A882" stroke-width="1" fill="none" opacity=".4"/>
+            </svg>
+            <!-- 필름 스트립 -->
+            <svg viewBox="0 0 52 34" width="52" height="34" opacity=".55">
+              <rect x="1" y="1" width="50" height="32" rx="2" stroke="#C4A882" stroke-width="1.5" fill="none"/>
+              <rect x="5"  y="-1" width="6" height="6" rx="1" fill="#C4A882" opacity=".35"/>
+              <rect x="17" y="-1" width="6" height="6" rx="1" fill="#C4A882" opacity=".35"/>
+              <rect x="29" y="-1" width="6" height="6" rx="1" fill="#C4A882" opacity=".35"/>
+              <rect x="41" y="-1" width="6" height="6" rx="1" fill="#C4A882" opacity=".35"/>
+              <rect x="5"  y="29" width="6" height="6" rx="1" fill="#C4A882" opacity=".35"/>
+              <rect x="17" y="29" width="6" height="6" rx="1" fill="#C4A882" opacity=".35"/>
+              <rect x="29" y="29" width="6" height="6" rx="1" fill="#C4A882" opacity=".35"/>
+              <rect x="41" y="29" width="6" height="6" rx="1" fill="#C4A882" opacity=".35"/>
+              <rect x="7" y="8" width="38" height="18" rx="1" fill="#C4A882" opacity=".08"/>
+            </svg>
+          </div>
+        </div>
+        <div class="m4-lines">
+          <p class="m4-l big" id="ml1">내 얼굴값이</p>
+          <p class="m4-l mid" id="ml2">얼굴을 모르는 누군가를 살린다.</p>
+          <div class="m4-divider" id="mdiv"></div>
+          <p class="m4-l sm" id="ml3">영정 사진 촬영 : 3만 원</p>
+          <p class="m4-l sm" id="ml4">전액 허그 센터 자살 예방 캠페인 후원금으로 쌓입니다.</p>
+        </div>
+        <div class="m4-next" id="m4next">
+          <button class="btn-dk" onclick="goTo('s4')" style="margin-top:.5rem">
+            더 궁금한 게 있다면 — 세이큐 작가에게 직접 물어보세요 →
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /s3-content -->
+
+  <!-- 사이드 패널 (묶음 3) -->
+  <div id="sp">
+    <button class="sp-close" onclick="closePanel()">✕</button>
+    <div class="sp-inner">
+      <img class="sp-img" src="images/artist_interview.png" alt="세이큐 작가">
+      <p class="sp-cap">© Studio Saiku</p>
+      <h3 class="sp-head">세이큐는 누구인가</h3>
+      <div class="sp-body">
+        <p>세이큐(51)는 서울에서 영정 사진을 전문으로 찍는 사진가이자 목사다. 주변에서 자살로 생을 마감하는 이들을 가까이서 보며, 영정 사진이라는 방식으로 청춘들에게 다가가기로 했다.</p>
+        <p>'Young情한 질문들'이라는 촬영 전 인터뷰를 직접 개발했으며, 촬영 수익금 일부는 비영리 법인 허그 센터의 자살 예방 캠페인에 후원된다.</p>
+        <p>"용도가 아니라, 내 삶을 위한 사진도 하나쯤은 있어야 하지 않겠나."</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     4. 암실
+══════════════════════ -->
+<div id="s4" class="sec">
+  <div class="dr-hd">
+    <p class="fc dr-fc" style="color:#4A2010">04 / 암실</p>
+    <h2 class="dr-ttl">세이큐 작가에게 직접 물어보세요</h2>
+    <p class="dr-desc">AI로 구현된 세이큐 작가와 대화할 수 있습니다</p>
+  </div>
+  <div class="chat-win" id="chatWin">
+    <div class="bbl bot">안녕하세요. 저는 세이큐입니다.<br>영정 사진에 대해, 혹은 지금 당신의 삶에 대해 궁금한 게 있다면 뭐든 물어보세요.</div>
+  </div>
+  <div class="chat-ft">
+    <div class="chat-row">
+      <input id="chatIn" class="chat-in" type="text" placeholder="질문을 입력하세요…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="chat-send" onclick="sendMsg()">전송</button>
+    </div>
+    <button class="btn-dk" onclick="goTo('s5')">대화 마치기 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     5. 출구
+══════════════════════ -->
+<div id="s5" class="sec">
+  <div class="exit-paper">
+    <p class="fc dk ex-fc">05 / 출구</p>
+    <h2 class="ex-ttl" id="exTtl">"요즘 잘 살고 계세요?"</h2>
+    <p class="ex-sub" id="exSub">세이큐 작가가 촬영을 시작할 때<br>언제나 먼저 건네는 질문입니다.</p>
+    <div class="ex-links" id="exLinks">
+      <a class="ex-a" href="https://hugcenter.or.kr" target="_blank">허그 센터 바로가기</a>
+      <a class="ex-a" href="#" target="_blank">스튜디오 세이큐 예약</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── grain canvas ─── */
+(function(){
+  const cv=document.getElementById('grain'),cx=cv.getContext('2d');
+  let w,h,rf;
+  function resize(){w=cv.width=innerWidth;h=cv.height=innerHeight}
+  function draw(){const d=cx.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()*30|0}cx.putImageData(d,0,0);rf=requestAnimationFrame(draw)}
+  window.addEventListener('resize',resize);resize();draw();
+  document.addEventListener('secChanged',e=>{if(e.detail==='s1'){if(!rf)draw()}else{cancelAnimationFrame(rf);rf=null}});
+})();
+
+/* ─── section nav ─── */
+function goTo(id){
+  const ov=document.getElementById('ov');
+  ov.classList.add('dark');
+  setTimeout(()=>{
+    document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
+    document.dispatchEvent(new CustomEvent('secChanged',{detail:id}));
+    if(id==='s5')triggerExit();
+    ov.classList.remove('dark');
+  },560);
+}
+
+/* ─── answer storage ─── */
+let ans=['','',''];
+const QS=['장례식에서 흘렀으면 하는 음악','어떤 꽃을 받으며 헤어지고 싶은지','삶에서 가장 감사한 사람'];
+
+function saveAndGo(){
+  ans[0]=document.getElementById('a1').value.trim()||'(비워두었어요)';
+  ans[1]=document.getElementById('a2').value.trim()||'(비워두었어요)';
+  ans[2]=document.getElementById('a3').value.trim()||'(비워두었어요)';
+  goTo('s3');
+  setTimeout(()=>initSub1(),600);
+}
+
+/* ─── studio sub nav ─── */
+let curSub=1;
+function goSub(n){
+  // mini fade within section
+  const ov=document.getElementById('ov');
+  ov.classList.add('dark');
+  setTimeout(()=>{
+    document.querySelectorAll('.sub').forEach(s=>s.classList.remove('on'));
+    document.getElementById('sub'+n).classList.add('on');
+    curSub=n;
+    closePanel();
+    if(n===1)initSub1();
+    if(n===2)initSub2();
+    if(n===3)initSub3();
+    if(n===4)initSub4();
+    ov.classList.remove('dark');
+  },560);
+}
+
+/* ─── 묶음 1: fade in ─── */
+let sub1done=false;
+function initSub1(){
+  if(sub1done)return;
+  sub1done=true;
+  setTimeout(()=>{
+    document.getElementById('m1box').classList.add('vis');
+    setTimeout(()=>document.getElementById('m1next').classList.add('vis'),2400);
+  },300);
+}
+// trigger when studio first shows
+document.addEventListener('secChanged',e=>{if(e.detail==='s3')initSub1()});
+
+/* ─── 묶음 2: answers + 작가 대화 ─── */
+let sub2done=false;
+function initSub2(){
+  if(sub2done)return;
+  sub2done=true;
+  const body=document.getElementById('m2body');
+  body.innerHTML='';
+
+  // intro line
+  const intro=make('p','','당신의 이야기가 기억납니다.','font-family:\'Noto Serif KR\',serif;font-size:.9rem;color:var(--mid);margin-bottom:.5rem;opacity:0;transition:opacity .7s');
+  body.appendChild(intro);
+  setTimeout(()=>intro.style.opacity='1',300);
+
+  // 3 answer cards
+  const delays=[700,1100,1500];
+  for(let i=0;i<3;i++){
+    const card=document.createElement('div');
+    card.className='ans-card';
+    card.innerHTML=`<p class="ans-q">${QS[i]}</p><p class="ans-txt">${ans[i]}</p>`;
+    body.appendChild(card);
+    setTimeout(()=>card.classList.add('vis'),delays[i]);
+  }
+
+  // 작가 bubbles
+  const artistLines=[
+    '좋은 이야기예요. 그 답변을 들으니 당신의 얼굴이 보이기 시작하네요.',
+    '사람은 자기 이야기를 할 때 본모습이 나오거든요.',
+    '자, 이제 찍어볼게요.'
+  ];
+  const bubbleDelays=[2400,3400,4400];
+  const sayWrap=document.createElement('div');
+  sayWrap.className='artist-says';
+  body.appendChild(sayWrap);
+
+  artistLines.forEach((txt,i)=>{
+    const b=document.createElement('div');
+    b.className='a-bubble';
+    b.innerHTML=`<p class="a-name">세이큐</p>${txt}`;
+    sayWrap.appendChild(b);
+    setTimeout(()=>b.classList.add('vis'),bubbleDelays[i]);
+  });
+
+  // shutter button
+  const sw=document.createElement('div');
+  sw.className='shutter-btn-wrap';
+  sw.innerHTML='<button class="btn-shutter" onclick="shutterToSub3()">자, 이제 찍어볼게요 →</button>';
+  body.appendChild(sw);
+  setTimeout(()=>sw.classList.add('vis'),5200);
+}
+
+function make(tag,cls,txt,style){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(txt)el.textContent=txt;
+  if(style)el.style.cssText=style;
+  return el;
+}
+
+function shutterToSub3(){
+  const sf=document.getElementById('sf');
+  sf.style.opacity='1';
+  setTimeout(()=>{sf.style.opacity='0';goSub(3);},150);
+}
+
+/* ─── 묶음 3: polaroid cards ─── */
+let sub3done=false;
+function initSub3(){
+  if(sub3done)return;
+  sub3done=true;
+  const ids=['pr1','pr2','pr3','pr4'];
+  ids.forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('vis'),(i+1)*300));
+}
+
+/* ─── side panel ─── */
+let panelOpen=false;
+function togglePanel(){
+  panelOpen=!panelOpen;
+  document.getElementById('sp').classList.toggle('open',panelOpen);
+  document.getElementById('devBtn').classList.toggle('act',panelOpen);
+}
+function closePanel(){
+  panelOpen=false;
+  document.getElementById('sp').classList.remove('open');
+  const db=document.getElementById('devBtn');
+  if(db)db.classList.remove('act');
+}
+
+/* ─── 묶음 4: face animation ─── */
+let sub4done=false;
+function initSub4(){
+  if(sub4done)return;
+  sub4done=true;
+  const face=document.getElementById('faceSVG');
+  // show face
+  setTimeout(()=>{
+    face.classList.add('vis');
+    // start travel
+    setTimeout(()=>{
+      face.classList.add('travel');
+      // after travel, show camera icons then texts
+      setTimeout(()=>{
+        show('cameraIcons',0);
+        show('ml1',800);show('ml2',1400);show('mdiv',1800);
+        show('ml3',2200);show('ml4',2800);show('m4next',3800);
+      },2000);
+    },800);
+  },400);
+}
+function show(id,delay){
+  setTimeout(()=>document.getElementById(id).classList.add('vis'),delay);
+}
+
+/* ─── chatbot ─── */
+const REPS=[
+  '좋은 질문이에요. 영정 사진은 죽음을 준비하는 사진이 아니에요. 지금 나를 기록하는 사진입니다.',
+  '많은 분들이 처음엔 어색해해요. 그런데 이야기를 나누다 보면 어느새 자기 이야기를 하고 있어요.',
+  '살아 있을 때 찍은 사진이, 사라진 뒤에도 남습니다. 그게 이 일을 하는 이유예요.',
+  '예약은 언제든 환영이에요. 호기심만으로 오셔도 좋아요.',
+  '"요즘 잘 살고 계세요?" — 제가 촬영을 시작할 때 언제나 먼저 드리는 질문입니다.',
+];
+let ri=0;
+function sendMsg(){
+  const inp=document.getElementById('chatIn'),txt=inp.value.trim();if(!txt)return;
+  const cw=document.getElementById('chatWin');
+  const ub=document.createElement('div');ub.className='bbl usr';ub.textContent=txt;
+  cw.appendChild(ub);inp.value='';
+  const ty=document.createElement('div');ty.className='typing';
+  ty.innerHTML='<span></span><span></span><span></span>';
+  cw.appendChild(ty);cw.scrollTop=cw.scrollHeight;
+  setTimeout(()=>{
+    cw.removeChild(ty);
+    const bb=document.createElement('div');bb.className='bbl bot';
+    bb.textContent=REPS[ri%REPS.length];ri++;
+    cw.appendChild(bb);cw.scrollTop=cw.scrollHeight;
+  },1300+Math.random()*700);
+}
+
+/* ─── exit reveal ─── */
+function triggerExit(){
+  setTimeout(()=>document.getElementById('exTtl').classList.add('vis'),300);
+  setTimeout(()=>document.getElementById('exSub').classList.add('vis'),500);
+  setTimeout(()=>document.getElementById('exLinks').classList.add('vis'),700);
+}
+</script>
+</body>
+</html>
